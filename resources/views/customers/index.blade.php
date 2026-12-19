@@ -19,7 +19,7 @@
     <div class="flex-1">@include('partials.filters')</div>
     @if($canCust)<button type="button" class="btn btn-primary" @click="create()">+ Tambah pelanggan</button>@endif
   </div>
-
+<div data-live-region>
   <x-panel>
     <table class="w-full">
       <thead><tr><th class="th">Nama</th><th class="th">Kode</th><th class="th">No. Layanan</th><th class="th">ODP</th><th class="th">Port</th><th class="th">Keterangan</th><th class="th text-right">Aksi</th></tr></thead>
@@ -29,7 +29,7 @@
           <td class="td font-medium">{{ $c->name }}</td>
           <td class="td">{{ $c->customer_code }}</td>
           <td class="td">{{ $c->service_number }}</td>
-          <td class="td">{{ $c->odp?->nama }}</td>
+          <td class="td">{{ $c->odp?->nama }}@if($c->odp?->area)<div class="text-xs text-[#71717a]">{{ $c->odp->area }}</div>@endif</td>
           <td class="td">{{ $c->port_num }}</td>
           <td class="td">{{ $c->remarks }}</td>
           <td class="td">
@@ -49,7 +49,7 @@
     </table>
   </x-panel>
   <div class="mt-3">{{ $customers->links() }}</div>
-
+</div>
   @if($canCust)
   <x-modal show="open" heading="mode==='edit' ? 'Ubah pelanggan' : 'Tambah pelanggan'">
     <form method="POST" x-bind:action="action" class="space-y-3">
@@ -60,7 +60,7 @@
       <div><label class="lbl">ODP</label>
         <select name="odp_id" x-model="f.odp_id" @change="f.port_num=''" class="input" required>
           <option value="">— pilih ODP —</option>
-          <template x-for="o in odps" x-bind:key="o.id"><option x-bind:value="o.id" x-text="o.nama"></option></template>
+          <template x-for="o in odps" x-bind:key="o.id"><option x-bind:value="o.id" x-text="o.nama + (o.area ? ' — ' + o.area : '')"></option></template>
         </select></div>
       <div><label class="lbl">Port (hanya yang kosong)</label>
         <select name="port_num" x-model="f.port_num" class="input" required>

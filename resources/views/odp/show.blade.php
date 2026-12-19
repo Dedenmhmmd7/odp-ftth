@@ -22,7 +22,7 @@
     <div><div class="lbl">Tersedia</div>{{ $odp->free }}</div>
     <div class="sm:col-span-2">
       <div class="lbl">Pemakaian port</div>
-      <div class="nv-bar mt-2"><span class="{{ $odp->percent >= 90 ? 'bg-rose-500' : ($odp->percent >= 70 ? 'bg-amber-500' : 'bg-[#18181b]') }}" style="width:{{ $odp->percent }}%"></span></div>
+      <div class="nv-bar mt-2"><span class="{{ $odp->percent >= 90 ? 'bg-rose-500' : ($odp->percent >= 70 ? 'bg-amber-500' : 'bg-[#0b72bc]') }}" style="width:{{ $odp->percent }}%"></span></div>
     </div>
   </div>
 </x-panel>
@@ -32,7 +32,7 @@
   <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
     @for($p = 1; $p <= $odp->capacity; $p++)
       @php $c = $ports->get($p); @endphp
-      <div class="rounded-[10px] border p-3 {{ $c ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-[#e4e4e7] bg-[#f7f7f8]' }}">
+      <div class="rounded-[10px] border p-3 {{ $c ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-[#e4e4e7] bg-[#f1f6fb]' }}">
         <div class="text-xs font-semibold">Port {{ $p }}</div>
         @if($c)
           <div class="mt-1 truncate text-sm font-medium">{{ $c->name }}</div>

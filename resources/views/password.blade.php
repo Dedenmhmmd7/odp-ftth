@@ -10,8 +10,8 @@
         @endif
         <div><label class="lbl">Password saat ini</label><input type="password" name="current_password" class="input"
                 required></div>
-        <div><label class="lbl">Password baru (min. 10 karakter)</label><input type="password" name="password"
-                class="input" required minlength="10"></div>
+        <div><label class="lbl">Password baru</label><input type="password" name="password"
+                class="input" required></div>
         <div><label class="lbl">Ulangi password baru</label><input type="password" name="password_confirmation"
                 class="input" required></div>
         <button class="btn btn-primary">Simpan</button>

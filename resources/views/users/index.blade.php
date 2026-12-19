@@ -46,8 +46,8 @@
       <div><label class="lbl">Nama</label><input name="name" x-model="f.name" class="input" required></div>
       <div><label class="lbl">Role</label>
         <select name="role" x-model="f.role" class="input">@foreach(\App\Models\User::ROLES as $r)<option value="{{ $r }}">{{ $r }}</option>@endforeach</select></div>
-      <div><label class="lbl" x-text="mode==='edit' ? 'Password baru (kosongkan jika tidak diubah)' : 'Password (min. 10 karakter)'"></label>
-        <input type="password" name="password" x-model="f.password" class="input" minlength="10" x-bind:required="mode==='create'" autocomplete="new-password"></div>
+      <div><label class="lbl" x-text="mode==='edit' ? 'Password baru (kosongkan jika tidak diubah)' : 'Password'"></label>
+        <input type="password" name="password" x-model="f.password" class="input" x-bind:required="mode==='create'" autocomplete="new-password"></div>
       <div class="flex justify-end gap-2">
         <button type="button" class="btn" @click="open=false">Batal</button>
         <button type="submit" class="btn btn-primary">Simpan</button>

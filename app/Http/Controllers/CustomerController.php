@@ -51,27 +51,33 @@ class CustomerController extends Controller
     }
 
     public function index(Request $r)
-    {
-        $customers = Customer::with('odp')
-            ->when($r->input('pon') || ($r->input('lantai') !== null && $r->input('lantai') !== ''), fn ($q) => $q->whereHas('odp', function ($o) use ($r) {
-                $o->when($r->input('pon'), fn ($o, $v) => $o->where('pon', $v))
-                    ->when($r->input('lantai') !== null && $r->input('lantai') !== '', fn ($o) => $o->where('lantai', (int) $r->input('lantai')));
-            }))
-            ->when($r->input('q'), function ($q, $s) {
-                $like = Odp::like($s);
-                $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('customer_code', 'like', $like)
-                    ->orWhere('service_number', 'like', $like)
-                    ->orWhereHas('odp', fn ($o) => $o->where('nama', 'like', $like)));
-            })
-            ->orderBy('name')->paginate(50)->withQueryString();
+{
+    $hasOdpFilter = $r->filled('pon') || $r->filled('lantai') || $r->filled('area');
 
-        $odpData = Odp::with('customers:id,odp_id,port_num')->orderBy('pon')->orderBy('lantai')->orderBy('urutan')->get()
-            ->map(fn ($o) => [
-                'id' => $o->id, 'nama' => $o->nama, 'capacity' => $o->capacity,
-                'used' => $o->customers->pluck('id', 'port_num'),
-            ])->values();
+    $customers = Customer::with('odp')
+        ->when($hasOdpFilter, fn ($q) => $q->whereHas('odp', function ($o) use ($r) {
+            $o->when($r->filled('pon'), fn ($o) => $o->where('pon', $r->input('pon')))
+              ->when($r->filled('lantai'), fn ($o) => $o->where('lantai', (int) $r->input('lantai')))
+              ->when($r->filled('area'), fn ($o) => $r->input('area') === '__none'
+                  ? $o->whereNull('area')
+                  : $o->where('area', $r->input('area')));
+        }))
+        ->when($r->filled('q'), function ($q) use ($r) {
+            $like = Odp::like($r->input('q'));
+            $q->where(fn ($w) => $w->where('name', 'like', $like)
+                ->orWhere('customer_code', 'like', $like)
+                ->orWhere('service_number', 'like', $like)
+                ->orWhereHas('odp', fn ($o) => $o->where('nama', 'like', $like)->orWhere('area', 'like', $like)));
+        })
+        ->orderBy('name')->paginate(50)->withQueryString();
 
-        return view('customers.index', compact('customers', 'odpData'));
+    $odpData = Odp::with('customers:id,odp_id,port_num')->orderBy('area')->orderBy('pon')->orderBy('lantai')->orderBy('urutan')->get()
+        ->map(fn ($o) => [
+            'id' => $o->id, 'nama' => $o->nama, 'area' => $o->area, 'capacity' => $o->capacity,
+            'used' => $o->customers->pluck('id', 'port_num'),
+        ])->values();
+
+    return view('customers.index', compact('customers', 'odpData'));
     }
 
     public function store(Request $r)

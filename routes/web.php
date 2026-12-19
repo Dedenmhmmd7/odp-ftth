@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AreaController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
@@ -9,7 +10,6 @@ use App\Http\Controllers\OdpController;
 use App\Http\Controllers\TopologyController;
 use App\Http\Controllers\TrashController;
 use App\Http\Controllers\UserController;
-use App\Http\Middleware\ForcePasswordChange;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -24,14 +24,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/password/change', [AuthController::class, 'showChange'])->name('password.change');
     Route::post('/password/change', [AuthController::class, 'change'])->name('password.update');
 
-    Route::middleware(ForcePasswordChange::class)->group(function () {
+    Route::group([], function () {
         // Semua role
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
         Route::get('/topology', TopologyController::class)->name('topology');
         Route::get('/odp', [OdpController::class, 'index'])->name('odp.index');
         Route::get('/odp/{odp}', [OdpController::class, 'show'])->whereNumber('odp')->name('odp.show');
         Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
-        Route::get('/export/csv', [BackupController::class, 'csv'])->name('export.csv');
+        Route::get('/export/xlsx', [BackupController::class, 'xlsx'])->name('export.xlsx');
 
         // Izin: odp
         Route::middleware('can:odp')->group(function () {
@@ -67,6 +67,7 @@ Route::middleware('auth')->group(function () {
             Route::delete('/logs', [ActivityLogController::class, 'clear'])->name('logs.clear');
 
             Route::resource('users', UserController::class)->except(['create', 'show', 'edit']);
+            Route::resource('areas', AreaController::class)->only(['store', 'update', 'destroy']);
         });
     });
 });

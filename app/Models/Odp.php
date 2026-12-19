@@ -65,17 +65,32 @@ class Odp extends Model
         ][$this->status] ?? 'bg-neutral-100';
     }
 
+    /** Satu grup = Area + PON + Lantai. Area kosong (data lama) dianggap satu grup sendiri. */
+public function scopeInGroup($q, ?string $area, string $pon, int $lantai)
+{
+    return $q->where('pon', $pon)->where('lantai', $lantai)
+        ->when(
+            $area === null || $area === '',
+            fn ($q) => $q->whereNull('area'),
+            fn ($q) => $q->where('area', $area)
+        );
+}
+
     public function scopeFilter($q, $r)
-    {
-        return $q
-            ->when($r->input('pon'), fn ($q, $v) => $q->where('pon', $v))
-            ->when($r->input('lantai') !== null && $r->input('lantai') !== '', fn ($q) => $q->where('lantai', (int) $r->input('lantai')))
-            ->when($r->input('q'), function ($q, $s) {
-                $like = self::like($s);
-                $q->where(fn ($w) => $w->where('nama', 'like', $like)
-                    ->orWhere('lokasi', 'like', $like)
-                    ->orWhere('pon', 'like', $like)
-                    ->orWhereHas('customers', fn ($c) => $c->where('name', 'like', $like)->orWhere('customer_code', 'like', $like)));
-            });
+{
+    return $q
+        ->when($r->filled('pon'), fn ($q) => $q->where('pon', $r->input('pon')))
+        ->when($r->filled('lantai'), fn ($q) => $q->where('lantai', (int) $r->input('lantai')))
+        ->when($r->filled('area'), fn ($q) => $r->input('area') === '__none'
+            ? $q->whereNull('area')
+            : $q->where('area', $r->input('area')))
+        ->when($r->filled('q'), function ($q) use ($r) {
+            $like = self::like($r->input('q'));
+            $q->where(fn ($w) => $w->where('nama', 'like', $like)
+                ->orWhere('lokasi', 'like', $like)
+                ->orWhere('pon', 'like', $like)
+                ->orWhere('area', 'like', $like)
+                ->orWhereHas('customers', fn ($c) => $c->where('name', 'like', $like)->orWhere('customer_code', 'like', $like)));
+        });
     }
 }

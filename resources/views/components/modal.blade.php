@@ -4,7 +4,7 @@
        x-trap.noscroll="{{ $show }}"
        @keydown.escape.window="{{ $show }} = false"
        @click.self="{{ $show }} = false"
-       class="fixed inset-0 z-[100] flex items-center justify-center bg-[#18181b61] p-4 backdrop-blur-[4px]"
+       class="fixed inset-0 z-[100] flex items-center justify-center bg-[#0f2a3d61] p-4 backdrop-blur-[4px]"
        role="dialog" aria-modal="true">
     <div class="nv-modal-card max-h-[90vh] w-full {{ $max }} overflow-y-auto rounded-xl bg-white p-5">
       <div class="mb-4 flex items-center justify-between gap-3">

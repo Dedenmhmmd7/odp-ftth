@@ -31,10 +31,10 @@ class TrashController extends Controller
             if ($type === 'odp') {
                 $odp = Odp::onlyTrashed()->lockForUpdate()->findOrFail($id);
                 $ts = $odp->getRawOriginal('deleted_at');
-                $odp->urutan = (int) Odp::where('pon', $odp->pon)->where('lantai', $odp->lantai)->max('urutan') + 1;
+                $odp->urutan = (int) Odp::inGroup($odp->area, $odp->pon, (int) $odp->lantai)->max('urutan') + 1;
                 $odp->restore();
                 Customer::onlyTrashed()->where('odp_id', $odp->id)->where('deleted_at', $ts)->restore();
-                OdpGroupService::renumber($odp->pon, (int) $odp->lantai);
+                OdpGroupService::renumber($odp->area, $odp->pon, (int) $odp->lantai);
                 ActivityLog::record('RESTORE', $odp->fresh()->nama, 'ODP dipulihkan bersama pelanggannya');
 
                 return;

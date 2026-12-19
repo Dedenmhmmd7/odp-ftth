@@ -21,9 +21,9 @@ class UserController extends Controller
             'username' => ['required', 'regex:/^[a-z0-9_.-]{3,20}$/', 'unique:users,username'],
             'name' => 'required|string|max:100',
             'role' => ['required', Rule::in(User::ROLES)],
-            'password' => 'required|string|min:10',
+            'password' => 'required|string',
         ]);
-        User::create($d + ['must_change_password' => true]);
+        User::create($d);
         ActivityLog::record('CREATE_USER', $d['username'], "Role {$d['role']}");
 
         return redirect()->route('users.index')->with('ok', 'User ditambahkan.');
@@ -35,7 +35,7 @@ class UserController extends Controller
             'username' => ['required', 'regex:/^[a-z0-9_.-]{3,20}$/', Rule::unique('users', 'username')->ignore($user->id)],
             'name' => 'required|string|max:100',
             'role' => ['required', Rule::in(User::ROLES)],
-            'password' => 'nullable|string|min:10',
+            'password' => 'nullable|string',
         ]);
         if ($user->role === 'superadmin' && $d['role'] !== 'superadmin' && User::where('role', 'superadmin')->count() <= 1) {
             throw ValidationException::withMessages(['role' => 'Tidak boleh menurunkan role Super Admin terakhir.']);

@@ -10,12 +10,13 @@ class DashboardController extends Controller
     public function __invoke(Request $r)
     {
         $odps = Odp::filter($r)->withCount('customers')
-            ->orderBy('pon')->orderBy('lantai')->orderBy('urutan')->get();
+            ->orderBy('area')->orderBy('pon')->orderBy('lantai')->orderBy('urutan')->get();
 
         $used = $odps->sum('customers_count');
         $kpi = [
-            'PON' => $odps->pluck('pon')->unique()->count(),
-            'Lantai' => $odps->map(fn ($o) => $o->pon.'|'.$o->lantai)->unique()->count(),
+            'Area' => $odps->pluck('area')->filter()->unique()->count(),
+            'PON' => $odps->map(fn ($o) => $o->area . '|' . $o->pon)->unique()->count(),
+            'Lantai' => $odps->map(fn ($o) => $o->area . '|' . $o->lantai)->unique()->count(),
             'ODP' => $odps->count(),
             'Port Terpakai' => $used,
             'Port Tersedia' => max(0, $odps->sum(fn ($o) => $o->capacity) - $used),

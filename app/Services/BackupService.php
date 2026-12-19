@@ -48,9 +48,10 @@ class BackupService
             foreach (array_chunk($custs, 500) as $c) {
                 DB::table('customers')->insert($c);
             }
-            foreach (DB::table('odps')->whereNull('deleted_at')->select('pon', 'lantai')->distinct()->get() as $g) {
-                OdpGroupService::renumber($g->pon, (int) $g->lantai);
+            foreach (DB::table('odps')->whereNull('deleted_at')->select('area', 'pon', 'lantai')->distinct()->get() as $g) {
+                OdpGroupService::renumber($g->area, $g->pon, (int) $g->lantai);
             }
+            \App\Models\Area::syncFromOdps();
             ActivityLog::record('IMPORT_JSON', 'Data', count($odps).' ODP, '.count($custs).' pelanggan');
         });
 
@@ -129,8 +130,9 @@ class BackupService
                 'pon' => self::s($o['pon'] ?? 'PON 1'),
                 'lantai' => (int) ($o['lantai'] ?? 1),
                 'nomor_odp' => $nomor,
-                'nama' => self::s($o['nama'] ?? $o['name'] ?? ''),
+                'nama' => self::s($o['nama'] ?? $o['name'] ?? '') ?: (self::s($o['pon'] ?? 'PON 1') . ' ODP ' . $nomor),
                 'lokasi' => self::s($o['lokasi'] ?? ''),
+                'area' => (function () use ($o) { $a = self::s($o['area'] ?? ''); if ($a === 'Grage City Mall') $a = 'Grage City Hub'; return $a !== '' ? mb_substr($a, 0, 60) : null; })(),
                 'status' => $st,
                 'urutan' => (int) ($o['urutan'] ?? $nomor),
                 'splitter1_ratio' => $r1,

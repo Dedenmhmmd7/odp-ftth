@@ -14,7 +14,7 @@
       <tr class="border-t border-[#efeff1]">
         <td class="td whitespace-nowrap">{{ $l->created_at->translatedFormat('d M Y H:i:s') }}</td>
         <td class="td">{{ $l->user?->username ?? 'sistem' }}</td>
-        <td class="td"><span class="rounded bg-[#f7f7f8] px-2 py-0.5 text-xs font-medium">{{ $l->action }}</span></td>
+        <td class="td"><span class="rounded bg-[#f1f6fb] px-2 py-0.5 text-xs font-medium">{{ $l->action }}</span></td>
         <td class="td">{{ $l->object }}</td>
         <td class="td">{{ $l->description }}</td>
       </tr>
